@@ -13,8 +13,8 @@
 # repo, and spiderbots from the spiderbots repo (see the README); pull_policy never stops Portainer from looking
 # for them in a registry.
 # Portainer CE can't bind-mount files from the repo, so bind mounts are absolute host paths under LLM_HOME
-# (default /home/pedro/llm): $LLM_HOME/search mirrors this folder, plus searxng.secret, SearXNG's secret key
-# (one line, kept out of git and Portainer).
+# (default /home/pedro/llm): $LLM_HOME/search mirrors this folder, plus searxng.secret, SearXNG's secret key, and
+# anthropic.key, spiderbots' Anthropic API key (one line each, kept out of git and Portainer).
 # These ports are for the LAN: never forward them to the internet.
 services:
   wallcrawler:
@@ -43,7 +43,7 @@ services:
     depends_on: [searxng, tor, chromium, byparr]
 
   spiderbots:
-    image: spiderbots:0.3.1
+    image: spiderbots:0.4.0
     pull_policy: never
     container_name: spiderbots
     restart: unless-stopped
@@ -55,12 +55,15 @@ services:
       SPIDERBOTS_LLM_URL: http://host.docker.internal:8080/v1
       SPIDERBOTS_LLM_HOST_HEADER: localhost:8080
       SPIDERBOTS_LLM_MODEL: qwen3.6-35b-a3b
-      # Claude instead: SPIDERBOTS_LLM_PROVIDER: anthropic (the model becomes claude-haiku-5-5) and the API key in a
-      # file mounted read-only, named by SPIDERBOTS_ANTHROPIC_API_KEY_FILE. The question and the passages of every
-      # page read then go to Anthropic.
+      # A second model in Open WebUI, spiderbots-haiku, that researches on Claude Haiku 5.5 through Anthropic's API:
+      # a run takes 2 to 4 minutes and about 2 cents, and sends the question and the passages of every page read to
+      # Anthropic. Its runs don't wait for the local model's.
+      SPIDERBOTS_CLAUDE_MODEL: claude-haiku-5-5
+      SPIDERBOTS_ANTHROPIC_API_KEY_FILE: /run/secrets/anthropic.key
     extra_hosts: ["host.docker.internal:host-gateway"]
     volumes:
       - spiderbots-data:/data               # the research runs: progress, reports, sources and notes
+      - ${LLM_HOME:-/home/pedro/llm}/search/anthropic.key:/run/secrets/anthropic.key:ro
     ports:
       - "11439:8000"
     healthcheck:

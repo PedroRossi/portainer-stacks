@@ -50,7 +50,7 @@ if auto-update hasn't picked it up. A redeploy recreates every container in the 
 Deployed by Portainer from Git (compose path `search/docker-compose.yaml`). LAN only: never forward its ports.
 - **Services:** `wallcrawler` (:11437: `/fetch`, `/search`, MCP at `/mcp`, Open WebUI's external search and loader
   at `/openwebui/search` and `/openwebui/load`), `spiderbots` (:11439: deep research; Open WebUI's `spiderbots`
-  model at `/v1`, MCP at `/mcp`, REST at `/research`), `searxng` (:11438), `tor` (:9050 SOCKS, :9080 HTTP CONNECT;
+  model on the local model and `spiderbots-haiku` on Claude Haiku 5.5 at `/v1`, MCP at `/mcp`, REST at `/research`), `searxng` (:11438), `tor` (:9050 SOCKS, :9080 HTTP CONNECT;
   private networks only), `chromium` and `byparr` (no ports).
 - **Images:** `wallcrawler:<version>`, `wallcrawler-tor:<version>` and
   `wallcrawler-chromium:<playwright version>-<revision>` are built on the host from the wallcrawler repo
@@ -58,10 +58,12 @@ Deployed by Portainer from Git (compose path `search/docker-compose.yaml`). LAN 
   repo (`docker build --target app .`), with `pull_policy: never`. Bump the tags in the compose file after building
   new ones.
 - **spiderbots** reaches ai-lab's model server at `host.docker.internal:8080` (`host-gateway`) with the Host header
-  `localhost:8080`: RustingStrata refuses other unknown names.
+  `localhost:8080`: RustingStrata refuses other unknown names. `spiderbots-haiku` (`SPIDERBOTS_CLAUDE_MODEL`) reaches
+  Anthropic's API with the key file `anthropic.key`.
 - **Host paths:** `$LLM_HOME/search` mirrors this folder (`searxng/settings.yml`, a read-only single-file mount:
   a replaced copy shows up after a redeploy), plus `searxng.secret` (SearXNG's key; kept out of git and Portainer,
-  read by a wrapped entrypoint into `SEARXNG_SECRET`).
+  read by a wrapped entrypoint into `SEARXNG_SECRET`) and `anthropic.key` (spiderbots' Anthropic API key, mounted
+  read-only at `/run/secrets/anthropic.key`; never print it).
 - **Open WebUI** (ai-lab) uses it: Web Search Engine `external` → `http://<host>:11437/openwebui/search`, Web
   Loader Engine `external` → `http://<host>:11437/openwebui/load` (in its database, via the admin settings).
 - **wallcrawler** waits for the others to start, not to be healthy (it copes without them; Tor's health check
@@ -86,5 +88,5 @@ docker compose up -d                                # the default services, with
 docker compose --profile image up -d comfyui forge  # image generation (unload the model first)
 ```
 Secrets stay out of git. open-terminal's key is a file on the host (`$LLM_HOME/ai-lab/open-terminal.key`), as
-are pgvector's password (`$LLM_HOME/ai-lab/pgvector.password`) and SearXNG's key (`$LLM_HOME/search/searxng.secret`),
-and `ai-lab/.env` is git-ignored.
+are pgvector's password (`$LLM_HOME/ai-lab/pgvector.password`), SearXNG's key (`$LLM_HOME/search/searxng.secret`)
+and spiderbots' Anthropic API key (`$LLM_HOME/search/anthropic.key`), and `ai-lab/.env` is git-ignored.

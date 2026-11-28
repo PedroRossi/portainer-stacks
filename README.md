@@ -182,7 +182,7 @@ never forward its ports to the internet.
 | service | port | what it is |
 |---|---|---|
 | `wallcrawler` | 11437 | search and read the web for AI: REST (`/fetch`, `/search`), MCP (`/mcp`), and Open WebUI's external web search and loader (`/openwebui/search`, `/openwebui/load`) |
-| `spiderbots` | 11439 | deep research on wallcrawler and the ai-lab model server: Open WebUI's `spiderbots` model (`/v1`), MCP (`/mcp`), REST (`/research`) |
+| `spiderbots` | 11439 | deep research on wallcrawler: Open WebUI's `spiderbots` model on the ai-lab model server and `spiderbots-haiku` on Claude Haiku 5.5 (`/v1`), MCP (`/mcp`), REST (`/research`) |
 | `searxng` | 11438 | the metasearch engine behind `/search`, with its own web UI |
 | `tor` | 9050, 9080 | a Tor client (SOCKS, HTTP CONNECT) for wallcrawler and the LAN; private networks only |
 | `chromium`, `byparr` | none | headless Chromium and Byparr (Cloudflare challenges), used by wallcrawler |
@@ -196,15 +196,16 @@ never forward its ports to the internet.
    docker build --target app -t wallcrawler:0.6.1 .
    docker build -t wallcrawler-tor:0.6.1 docker/tor
    docker build -t wallcrawler-chromium:1.65.1-2 docker/chromium
-   docker build --target app -t spiderbots:0.3.1 .     # in the spiderbots repo
+   docker build --target app -t spiderbots:0.4.0 .     # in the spiderbots repo
    ```
 
-2. Copy this folder to `$LLM_HOME/search` (Portainer CE can't mount repo files) and add SearXNG's secret key,
-   a file kept out of git and Portainer:
+2. Copy this folder to `$LLM_HOME/search` (Portainer CE can't mount repo files) and add SearXNG's secret key and
+   the Anthropic API key for `spiderbots-haiku`, files kept out of git and Portainer:
 
    ```bash
    rsync -a search/ "$LLM_HOME/search/"
    head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' > "$LLM_HOME/search/searxng.secret"
+   (umask 077; printf '%s\n' "$YOUR_ANTHROPIC_KEY" > "$LLM_HOME/search/anthropic.key")
    chmod 600 "$LLM_HOME/search/searxng.secret"
    ```
 
@@ -224,9 +225,10 @@ never forward its ports to the internet.
 
   wallcrawler's README has the steps and its system prompt.
 - **Deep research** in Open WebUI: add `http://<host>:11439/v1` as an OpenAI connection (Admin Panel → Settings →
-  Connections, no key), and chat with the `spiderbots` model. A run's progress shows as its thinking, then the cited
-  report is the answer; a run takes minutes, and runs go one at a time. Open WebUI's `AIOHTTP_CLIENT_TIMEOUT` is
-  unset, so a long answer isn't cut off.
+  Connections, no key), and chat with the `spiderbots` model (the local model: everything stays on the host, a run
+  takes 8 to 16 minutes) or `spiderbots-haiku` (Claude Haiku 5.5: 2 to 4 minutes and about 2 cents a run, and the
+  pages' passages go to Anthropic). A run's progress shows as its thinking, then the cited report is the answer; a
+  model's runs go one at a time. Open WebUI's `AIOHTTP_CLIENT_TIMEOUT` is unset, so a long answer isn't cut off.
 - **Coding tools** over MCP: `http://<host>:11437/mcp`, for example
   `claude mcp add --transport http wallcrawler http://<host>:11437/mcp`. The tools are `search` and `fetch`.
   spiderbots' are at `http://<host>:11439/mcp`: `deep_research`, `start_research` and `research_status`.
@@ -241,9 +243,8 @@ never forward its ports to the internet.
 - **Health:** wallcrawler starts once the others have started, not when they're healthy, since it copes without
   any of them. Tor's health check needs a working circuit, which can take a few minutes after a start.
 - **Model server:** spiderbots reaches ai-lab's on the host's port 8080 with a `localhost` Host header, which
-  RustingStrata's DNS-rebinding guard always lets through; ai-lab's stack needs no change for it. It can use Claude
-  Haiku 5.5 through Anthropic's API instead (see the comment in the compose file): runs take 2 to 4 minutes instead
-  of 8 to 16, for about 2 cents each, but the pages' passages leave the host.
+  RustingStrata's DNS-rebinding guard always lets through; ai-lab's stack needs no change for it.
+  `spiderbots-haiku` uses Anthropic's API instead, with the key from `$LLM_HOME/search/anthropic.key`.
 - **Data volumes:** `wallcrawler-data` (the page cache and the per-site memory, in SQLite), `spiderbots-data` (the
   research runs) and `tor-data` (Tor's state). wallcrawler can keep that memory in Postgres or Turso instead (`WALLCRAWLER_DATABASE_URL`); the stack
   stays on SQLite.
