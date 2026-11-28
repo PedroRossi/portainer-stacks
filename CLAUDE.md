@@ -6,9 +6,15 @@ aimed at NVIDIA **GTX 16xx** cards for now, and **`search/`**, web search and pa
 ## `ai-lab/`
 Deployed by Portainer from Git (compose path `ai-lab/docker-compose.yaml`). After a push, "Pull and redeploy"
 if auto-update hasn't picked it up. A redeploy recreates every container in the stack.
-- **Default services:** `rustingstrata` (:8080, RustingStrata serving Qwen3.6-35B-A3B; image built from the
-  PedroRossi/RustingStrata fork in `ai-lab/rustingstrata/`), `open-webui` (:11435, wired to rustingstrata),
+- **Default services:** `rustingstrata` (:8080, RustingStrata: Qwen3.6-35B-A3B at start, the router's other
+  models on request; image built from the PedroRossi/RustingStrata fork in `ai-lab/rustingstrata/`), `open-webui` (:11435, wired to rustingstrata),
   `pgvector` (no port), `open-terminal` (:18800, bearer key from a host file).
+- **RustingStrata's models:** `--models-dir /models/rustingstrata` (links made by
+  `ai-lab/rustingstrata/link-models.sh`, named like the router's presets: `qwen3.6-35b-a3b`, `gemma-4-26b-a4b`,
+  each with its mmproj linked next to it) plus `HF_HUB_CACHE=/models/hf-cache` (the router's downloads, by file
+  name). A request's `model` swaps the loaded model. Never add `--alias` or `--mmproj`: both apply to whichever
+  model is loaded, so `qwen3.6-35b-a3b` could get another model's answers (an unlisted name gets the loaded model
+  too). The 512K preset isn't carried over (no YaRN; one window for every model). Gemma 4 is greedy-only there.
 - **Profile `llamacpp`:** `llama-server` (the llama.cpp router below, :8080). Off by default: only one engine fits on
   the 6 GB GPU. To switch, stop one engine before starting the other, and change Open WebUI's connection URL/Provider.
 - **Router:** one model at a time (`--models-max 1`); a request's `model` field picks it, unloading the current one.

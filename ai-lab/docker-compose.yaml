@@ -33,16 +33,18 @@ services:
             - driver: nvidia
               count: 1
               capabilities: [gpu]
-    # One model: Qwen3.6-35B-A3B UD-Q2_K_XL with its full 262K window (q4 KV cache, 1.4 GB), its vision projector
-    # and Qwen's recommended sampling. Measured against the llama.cpp router on a GTX 1660 SUPER (see the README).
+    # The llama.cpp router's models, one loaded at a time like the router: a request's `model` loads that model in
+    # place of the loaded one. They're the links in $LLM_HOME/models/rustingstrata (rustingstrata/link-models.sh: the
+    # router's preset names, each with its own vision projector next to it) and the router's downloads in the Hugging
+    # Face cache (HF_HUB_CACHE below, by file name). No --alias and no --mmproj: both would apply to whichever model is
+    # loaded. Qwen3.6-35B-A3B UD-Q2_K_XL loads at start, with its full 262K window (q4 KV cache, 1.4 GB) and Qwen's
+    # recommended sampling. Measured against the llama.cpp router on a GTX 1660 SUPER (see the README).
     command:
       - serve
+      - --models-dir
+      - /models/rustingstrata
       - --model
-      - /models/qwen3.6-35b-a3b-mtp/Qwen3.6-35B-A3B-UD-Q2_K_XL.gguf
-      - --mmproj
-      - /models/qwen3.6-35b-a3b-mtp/mmproj-BF16.gguf
-      - --alias
-      - qwen3.6-35b-a3b
+      - /models/rustingstrata/qwen3.6-35b-a3b/qwen3.6-35b-a3b.gguf
       - --gpu
       - --backend
       - cuda
@@ -64,6 +66,7 @@ services:
       TZ: America/Recife
       HOME: /data                    # compiled kernels, the expert profile and the calibration file
       STRATA_NO_UPDATE_CHECK: "1"    # the image pins a commit; updates go through the Dockerfile
+      HF_HUB_CACHE: /models/hf-cache   # the llama.cpp router's downloads, offered by file name
       # Host names (and IP addresses) clients may use to reach the API, besides localhost: requests naming any other
       # host get 403 (a DNS-rebinding guard). rustingstrata is the name Open WebUI uses. Add the host's own address
       # and name with the Portainer stack variable STRATA_ALLOWED_HOSTS (comma-separated; kept out of git).

@@ -2,8 +2,8 @@
 
 Docker Compose stacks, deployed with **Portainer** (Git-backed stacks) or plain `docker compose`.
 
-- **`ai-lab/`**: a local AI stack: RustingStrata serving Qwen3.6-35B-A3B (the llama.cpp router stays available
-  behind a profile), Open WebUI with Postgres/pgvector for its documents (RAG), and Open Terminal, plus ComfyUI/Forge
+- **`ai-lab/`**: a local AI stack: RustingStrata serving Qwen3.6-35B-A3B, Gemma 4 26B-A4B and the other GGUFs the
+  llama.cpp router had (the router stays available behind a profile), Open WebUI with Postgres/pgvector for its documents (RAG), and Open Terminal, plus ComfyUI/Forge
   behind a profile.
   **This setup is aimed at NVIDIA GTX 16xx cards for now.**
 - **`search/`**: self-hosted web search and page reading for the AI: wallcrawler (search, fetch, MCP, and Open
@@ -18,7 +18,7 @@ In Portainer, add it as a Git-backed stack with compose path `ai-lab/docker-comp
 
 | service | profile | port | what it is |
 |---|---|---|---|
-| `rustingstrata` | default | 8080 | RustingStrata serving Qwen3.6-35B-A3B (262K window, vision); OpenAI/Anthropic API |
+| `rustingstrata` | default | 8080 | RustingStrata: Qwen3.6-35B-A3B at start (262K window, vision), the router's other models on request, one at a time; OpenAI/Anthropic API |
 | `llama-server` | `llamacpp` | 8080 | llama.cpp router built for GTX 16xx cards: one model at a time; OpenAI/Anthropic API; web UI with Hugging Face downloads and a Models page. Off by default: only one engine fits on the GPU |
 | `open-webui` | default | 11435 | chat front end, wired to `rustingstrata` |
 | `pgvector` | default | none | Postgres 18 with pgvector: Open WebUI's vector store (documents, knowledge bases, web search results) |
@@ -53,7 +53,30 @@ clocks locked at 1200 MHz:
   - Open WebUI's `rustingstrata` is listed by default.
   - To reach it by IP address or host name, set the Portainer stack variable `STRATA_ALLOWED_HOSTS` to
     `rustingstrata,<address>,<name>`.
-- **Data:** compiled kernels, the expert profile and the calibration file live in `$LLM_HOME/ai-lab/rustingstrata-data`.
+- **Data:** compiled kernels, the expert profile and the calibration files live in `$LLM_HOME/ai-lab/rustingstrata-data`.
+  A calibration file is named after the model (`.cache/rusting_strata/strata-<name>.json`); the expert profile is
+  shared by models of the same shape.
+- **Models:** the llama.cpp router's, one loaded at a time as on the router: a request's `model` loads that model in
+  place of the loaded one, once the replies in progress end. A name the server doesn't list gets the loaded model.
+
+  | model | what it is |
+  |---|---|
+  | `qwen3.6-35b-a3b` | Qwen3.6-35B-A3B, Unsloth UD-Q2_K_XL, vision; loaded at start |
+  | `gemma-4-26b-a4b` | Gemma 4 26B-A4B, Google's QAT 4-bit (Unsloth UD-Q4_K_XL), vision |
+  | `Qwen3.6-35B-A3B-Uncensored-HauhauCS-Aggressive-IQ2_M`, `-Q2_K_P` | the router's downloads, from the Hugging Face cache |
+  | `gemma-4-26B-A4B-it-ultra-uncensored-heretic-IQ2_XXS`, `-IQ2_M`, `-Q2_K_XL`, `-IQ3_XXS`, `-IQ3_S` | the same |
+
+  - **Names:** the first two are links in `$LLM_HOME/models/rustingstrata`, made by
+    `ai-lab/rustingstrata/link-models.sh` under the names of the router's presets, each with its vision projector
+    next to it. The downloads are listed from `$LLM_HOME/models/hf-cache` by file name.
+  - **Adding a model:** put the file under `$LLM_HOME/models`, add a `link` line to the script and run it on the host
+    (`ai-lab/rustingstrata/link-models.sh`). The server lists the folder on every request, so no restart is needed.
+  - **Gemma 4** runs on RustingStrata's own Gemma code path: greedy decoding only, one request at a time, the OpenAI
+    API only (no `/v1/messages`).
+  - **Not carried over:** `qwen3.6-35b-a3b-512k`. RustingStrata has no YaRN, and its window is one setting for
+    every model.
+  - **Downloads:** not from RustingStrata's page: the cache is mounted read-only. Use the llama.cpp router, `hf
+    download` on the host, or another `link` line.
 - **Switching back to llama.cpp:**
   1. Stop `rustingstrata`, then set the stack variable `COMPOSE_PROFILES=llamacpp`.
   2. In Open WebUI (Admin Panel → Settings → Connections), set the URL to `http://llama-server:8080/v1` and the
