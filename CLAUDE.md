@@ -22,7 +22,11 @@ if auto-update hasn't picked it up. A redeploy recreates every container in the 
   `gemma-4-26b-a4b`. Nothing unloads automatically. Requests must name a model (400 without one).
   The router reads the host copy, `$LLM_HOME/ai-lab/llama-server/models.ini`; `GET /models?reload=1` applies edits.
 - **Open WebUI** v0.13.5; its OpenAI connection points at `http://rustingstrata:8080/v1` with the default Provider
-  (stored in its database). With `llama-server`, use Provider `llama.cpp`.
+  (stored in its database). With `llama-server`, use Provider `llama.cpp`. More connections (all in its database,
+  set via `POST /openai/config/update`): spiderbots' `/v1` (the search stack), and Anthropic's OpenAI-compatible
+  API (`https://api.anthropic.com/v1`, the key from `$LLM_HOME/search/anthropic.key`) limited to `claude-haiku-5-5`
+  and `claude-sonnet-5-5`, whose saved entries have native tool calls. Tool servers: wallcrawler's and
+  spiderbots' MCP.
 - **Downloads** go to the cache (`LLAMA_CACHE=/cache`, host `$LLM_HOME/models/hf-cache`): llama.cpp's web UI
   (Search → "On Hugging Face"; enabled with `--ui-config`), Open WebUI v0.13+ (connection Provider `llama.cpp`:
   model picker Download and a green dot on the loaded model; Admin → Models → Actions → Manage: load/unload/delete), or `POST /models`.
