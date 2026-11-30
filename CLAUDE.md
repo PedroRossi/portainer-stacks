@@ -26,7 +26,7 @@ if auto-update hasn't picked it up. A redeploy recreates every container in the 
   set via `POST /openai/config/update`): spiderbots' `/v1` (the search stack), and Anthropic's OpenAI-compatible
   API (`https://api.anthropic.com/v1`, the key from `$LLM_HOME/search/anthropic.key`) limited to `claude-haiku-5-5`
   and `claude-sonnet-5-5`, whose saved entries have native tool calls. Tool servers: wallcrawler's and
-  spiderbots' MCP.
+  spiderbots' MCP (with the header `X-Spiderbots-Model: {{MODEL_ID}}`: research runs on the chat's model).
 - **Downloads** go to the cache (`LLAMA_CACHE=/cache`, host `$LLM_HOME/models/hf-cache`): llama.cpp's web UI
   (Search → "On Hugging Face"; enabled with `--ui-config`), Open WebUI v0.13+ (connection Provider `llama.cpp`:
   model picker Download and a green dot on the loaded model; Admin → Models → Actions → Manage: load/unload/delete), or `POST /models`.

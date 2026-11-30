@@ -219,7 +219,7 @@ never forward its ports to the internet.
    docker build --target app -t wallcrawler:0.7.0 .
    docker build -t wallcrawler-tor:0.6.1 docker/tor
    docker build -t wallcrawler-chromium:1.65.1-2 docker/chromium
-   docker build --target app -t spiderbots:0.5.0 .     # in the spiderbots repo
+   docker build --target app -t spiderbots:0.6.0 .     # in the spiderbots repo
    ```
 
 2. Copy this folder to `$LLM_HOME/search` (Portainer CE can't mount repo files) and add SearXNG's secret key and
@@ -253,8 +253,9 @@ never forward its ports to the internet.
   pages' passages go to Anthropic). A run's progress shows as its thinking, then the cited report is the answer; a
   model's runs go one at a time. Open WebUI's `AIOHTTP_CLIENT_TIMEOUT` is unset, so a long answer isn't cut off.
 - **Deep research as a tool:** add `http://<host>:11439/mcp` as an MCP tool server (Admin Panel → Settings → Tools,
-  no key). Then pick any chat model, turn the spiderbots tool on in the chat, and the model calls `deep_research`
-  when a question needs a cited report, choosing the research model with `model`. spiderbots streams its answer
+  no key) with the custom header `X-Spiderbots-Model: {{MODEL_ID}}`. Then pick any chat model and turn the
+  spiderbots tool on in the chat. The model calls `deep_research` when a question needs a cited report, and the
+  research runs on that same chat model: Open WebUI fills `{{MODEL_ID}}` per chat. spiderbots streams its answer
   with a ping every 15 s, since Open WebUI drops a tool call after 300 s of silence.
 - **Claude in Open WebUI:** Anthropic's OpenAI-compatible API (`https://api.anthropic.com/v1`) as a connection,
   limited to `claude-haiku-5-5` and `claude-sonnet-5-5`, with the same key as `spiderbots-haiku`. Chats with them go
