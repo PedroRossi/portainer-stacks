@@ -1,13 +1,12 @@
 # RustingStrata for GTX 16xx cards, built from the PedroRossi/RustingStrata fork (branch deploy/ai-lab): upstream
-# github.com/RustingStudio/RustingStrata (1.4.2) plus two patches under review (RustingStudio/RustingStrata#134, #135):
-#   - a CUDA-core path for Turing cards without tensor cores (the GTX 16 series still runs tensor-core
-#     instructions, but far slower than its CUDA cores);
-#   - the Anthropic Messages API returns the reasoning as thinking blocks (Claude Code), and OpenAI replies that
-#     end in tool calls return it as reasoning_content.
+# github.com/RustingStudio/RustingStrata 1.4.5 plus one draft under review upstream (RustingStudio/RustingStrata#152):
+# an int8 __dp4a prefill GEMM and f16x2 prefill attention for Turing cards without tensor cores (TU116/TU117), about
+# twice the prompt-reading speed on a GTX 1660 SUPER. 1.4.5 already has the GTX 16 CUDA-core path and the Anthropic
+# thinking blocks (#134, #135), and image prompts that prefill in batches.
 # The CUDA kernels compile at run time with NVRTC, so the image carries the CUDA 12.4 NVRTC library; the driver
 # comes from the NVIDIA container runtime. To update: change RS_COMMIT and bump the image tag in docker-compose.yaml.
 ARG RS_REPO=https://github.com/PedroRossi/RustingStrata.git
-ARG RS_COMMIT=53d87ebc735bfc0960d6fb45a1bdd13d8cd49659
+ARG RS_COMMIT=699fe21e6438e870b3e56d32643835663e8a858c
 
 FROM rust:1-bookworm AS build
 ARG RS_REPO
