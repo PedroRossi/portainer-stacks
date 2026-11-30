@@ -216,7 +216,7 @@ never forward its ports to the internet.
    (the compose file names these tags, with `pull_policy: never`):
 
    ```bash
-   docker build --target app -t wallcrawler:0.6.1 .
+   docker build --target app -t wallcrawler:0.7.0 .
    docker build -t wallcrawler-tor:0.6.1 docker/tor
    docker build -t wallcrawler-chromium:1.65.1-2 docker/chromium
    docker build --target app -t spiderbots:0.4.0 .     # in the spiderbots repo
@@ -258,6 +258,10 @@ never forward its ports to the internet.
 - **SearXNG** answers at `http://<host>:11438` in a browser too. Its settings (`search/searxng/settings.yml`) turn
   on the engines that answer a home connection and turn off those that deny it; edits need a redeploy
   (or `rsync --inplace` and a restart).
+- **Onion search:** SearXNG's Ahmia and Torch engines go over the `tor` service, the only engines that do.
+  wallcrawler's `onions` source is Ahmia (filtered of known abuse sites). Its `torch` source is Torch (unfiltered),
+  disabled in SearXNG so it runs only when named. Neither is part of a normal search: the model using wallcrawler
+  or spiderbots picks them when a request asks for onion sites (Torch only when it names Torch).
 - **Tor** for other apps: SOCKS `socks5h://<host>:9050` or an HTTP proxy at `<host>:9080`.
 
 ### Notes

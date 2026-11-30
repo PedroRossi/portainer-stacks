@@ -6,6 +6,10 @@
 #   engine allows only 3 s. Europe PMC, which also holds PubMed's abstracts, gets through when given 8 s.
 # - Startpage and Mojeek (off by default) return nothing from here.
 # - The Wikipedia engine needs a contact URL in these settings; wallcrawler reads Wikipedia through its API.
+# - Onion sites: Ahmia and Torch, the only engines that go over Tor (the tor service's SOCKS port, each on its own
+#   circuit; SearXNG checks it's Tor before the first search). Both are in the "onions" category, which nothing asks
+#   for by default: wallcrawler asks for each by name (its onions and torch sources). Ahmia filters known abuse
+#   sites. Torch doesn't (scams and markets too), so it's disabled here and runs only when asked for by name.
 use_default_settings: true
 server:
   # A placeholder: the container takes the real key from the host file searxng.secret (see the compose file)
@@ -35,3 +39,12 @@ engines:
     disabled: true
   - name: europepmc
     timeout: 8.0
+  - name: ahmia
+    using_tor_proxy: true
+    proxies: socks5h://searxng-ahmia:onion@tor:9050
+    timeout: 30.0
+  - name: torch
+    using_tor_proxy: true
+    proxies: socks5h://searxng-torch:onion@tor:9050
+    timeout: 30.0
+    disabled: true

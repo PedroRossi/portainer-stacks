@@ -18,7 +18,7 @@
 # These ports are for the LAN: never forward them to the internet.
 services:
   wallcrawler:
-    image: wallcrawler:0.6.1
+    image: wallcrawler:0.7.0
     pull_policy: never
     container_name: wallcrawler
     restart: unless-stopped
