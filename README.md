@@ -31,9 +31,11 @@ In Portainer, add it as a Git-backed stack with compose path `ai-lab/docker-comp
 - Experts that don't fit in VRAM run on the CPU *at the same time* as the GPU work, where llama.cpp makes them take turns.
 - An expert cache fills the spare VRAM with the most-used experts.
 
-The image builds from the [PedroRossi/RustingStrata](https://github.com/PedroRossi/RustingStrata) fork. It adds a
-CUDA-core path for Turing cards without tensor cores: the GTX 16 series runs tensor-core instructions, but far slower
-than its CUDA cores.
+The image builds from the [PedroRossi/RustingStrata](https://github.com/PedroRossi/RustingStrata) fork: upstream
+1.4.5 plus a draft under review upstream ([#152](https://github.com/RustingStudio/RustingStrata/pull/152)) that reads
+prompts with int8 `__dp4a` math and f16x2 attention on Turing cards without tensor cores. 1.4.5 already runs the GTX 16
+series on its CUDA cores (the cards run tensor-core instructions, but far slower than their CUDA cores). `STRATA_MMQ`
+in the compose file sends every quant type to the int8 path, IQ2_XS included.
 
 Measured on a GTX 1660 SUPER with 32 GB of RAM, on Qwen3.6-35B-A3B UD-Q2_K_XL and the same real text, with the GPU
 clocks locked at 1200 MHz:
@@ -41,14 +43,14 @@ clocks locked at 1200 MHz:
 | | prefill, ~4K / ~16K prompt | decode after it |
 |---|---|---|
 | llama.cpp router (this stack's `qwen3.6-35b-a3b` preset) | 365 / 328 tok/s | 28.5 / 24.8 tok/s |
-| RustingStrata, 262K window + q4 KV + vision (this service) | 201 / 160 tok/s | 45.1 / 38.7 tok/s |
+| RustingStrata, 262K window + q4 KV + vision (this service) | 501 / 405 tok/s | 43.7 / 39.6 tok/s |
 
-- **The trade-off:** replies come about 55-60% faster, and long prompts are read about half as fast. In chat and
-  coding sessions most of a prompt is cached, so the faster replies dominate.
-- **Images:** they work, but take about 4.5x longer than on llama.cpp (27 s and 61 s for the two test images).
+- **Faster on both counts:** prompts are read 23-37% faster than on llama.cpp, and replies come 50-60% faster.
+- **Images:** answered correctly, but a first look at an image still takes about twice as long as on llama.cpp (12 s
+  and 28 s for the two test images, against 5.7 s and 13.3 s). Encoding the image takes most of it (8 s and 20 s). A
+  follow-up question about the same image takes 3-5 s, because the server keeps the last encoded images.
 - **APIs:** the reasoning comes apart from the answer: `reasoning_content` on the OpenAI API, a `thinking` block on
-  the Anthropic API (what Claude Code uses). That's from the fork's patch, under review upstream. `thinking:
-  {"type": "disabled"}` turns it off for a request.
+  the Anthropic API (what Claude Code uses). `thinking: {"type": "disabled"}` turns it off for a request.
 - **Access:** the API only answers requests whose Host is localhost or a listed name.
   - Open WebUI's `rustingstrata` is listed by default.
   - To reach it by IP address or host name, set the Portainer stack variable `STRATA_ALLOWED_HOSTS` to
