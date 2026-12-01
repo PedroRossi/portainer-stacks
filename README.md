@@ -31,14 +31,16 @@ In Portainer, add it as a Git-backed stack with compose path `ai-lab/docker-comp
 - Experts that don't fit in VRAM run on the CPU *at the same time* as the GPU work, where llama.cpp makes them take turns.
 - An expert cache fills the spare VRAM with the most-used experts.
 
-The image builds from the [PedroRossi/RustingStrata](https://github.com/PedroRossi/RustingStrata) fork: upstream
-1.4.5 plus a draft under review upstream ([#152](https://github.com/RustingStudio/RustingStrata/pull/152)) that reads
-prompts with int8 `__dp4a` math and f16x2 attention on Turing cards without tensor cores. 1.4.5 already runs the GTX 16
-series on its CUDA cores (the cards run tensor-core instructions, but far slower than their CUDA cores). `STRATA_MMQ`
-in the compose file sends every quant type to the int8 path, IQ2_XS included.
+The image builds from the [PedroRossi/RustingStrata](https://github.com/PedroRossi/RustingStrata) fork: upstream main,
+which reads prompts with int8 `__dp4a` math and f16x2 attention on Turing cards without tensor cores
+([#152](https://github.com/RustingStudio/RustingStrata/pull/152)), plus a PR under review upstream
+([#169](https://github.com/RustingStudio/RustingStrata/pull/169)) that sends IQ2_XS and IQ2_S to that int8 path too.
+The GTX 16 series runs on its CUDA cores (the cards run tensor-core instructions, but far slower than their CUDA cores).
+`STRATA_MMQ` in the compose file sends every quant type to the int8 path, IQ2_XS included: with #169 that is the
+default, and the variable stays for images without it.
 
 Measured on a GTX 1660 SUPER with 32 GB of RAM, on Qwen3.6-35B-A3B UD-Q2_K_XL and the same real text, with the GPU
-clocks locked at 1200 MHz:
+clocks locked at 1200 MHz (on the previous image, `699fe21`: upstream 1.4.5 plus the #152 draft):
 
 | | prefill, ~4K / ~16K prompt | decode after it |
 |---|---|---|

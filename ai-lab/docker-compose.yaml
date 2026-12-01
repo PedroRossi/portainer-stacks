@@ -21,7 +21,7 @@
 # picoclaw-config.json and chromadb.yaml are kept here for later; nothing mounts them now.
 services:
   rustingstrata:
-    image: rustingstrata:699fe21
+    image: rustingstrata:6d872c2
     build: ./rustingstrata         # used only when the tag is missing on the host: bump the tag to rebuild
     container_name: rustingstrata
     restart: unless-stopped
@@ -68,7 +68,9 @@ services:
       STRATA_NO_UPDATE_CHECK: "1"    # the image pins a commit; updates go through the Dockerfile
       # The int8 prefill GEMM (dp4a on GTX 16) for every quant type that has an int8 kernel. Upstream's default keeps
       # IQ2_XS and IQ2_S on f16, a trade-off of int8 tensor cores; on dp4a they run 2.9x faster, and IQ2_XS holds most
-      # of Qwen3.6's experts. Upper-case names, comma-separated, no spaces: other spellings silently match nothing.
+      # of Qwen3.6's experts. The image's #169 does the same by default on dp4a cards (measured: the same speed with or
+      # without this list); it stays for images without #169. Upper-case names, comma-separated, no spaces: other
+      # spellings silently match nothing.
       STRATA_MMQ: Q8_0,Q2_K,Q3_K,Q4_K,Q5_K,Q6_K,IQ1_S,IQ1_M,IQ2_XXS,IQ2_XS,IQ2_S,IQ3_XXS,IQ3_S,IQ4_XS,IQ4_NL,Q2_0,TQ1_0,PTQ1_0,TQ2_0,Q4_0,Q5_0,Q4_1,Q5_1,NVFP4
       HF_HUB_CACHE: /models/hf-cache   # the llama.cpp router's downloads, offered by file name
       # Host names (and IP addresses) clients may use to reach the API, besides localhost: requests naming any other
