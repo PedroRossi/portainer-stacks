@@ -28,3 +28,8 @@ link() {  # link NAME MODEL [PROJECTOR], paths relative to $models
 link qwen3.6-35b-a3b qwen3.6-35b-a3b-mtp/Qwen3.6-35B-A3B-UD-Q2_K_XL.gguf qwen3.6-35b-a3b-mtp/mmproj-BF16.gguf
 # Gemma 4 26B-A4B, Google's QAT 4-bit (Unsloth UD-Q4_K_XL), BF16 projector
 link gemma-4-26b-a4b gemma-4-26b-a4b-it-qat/gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf gemma-4-26b-a4b-it-qat/mmproj-BF16.gguf
+# Qwen3.6-35B-A3B uncensored (HauhauCS Aggressive, Q2_K_P) with Unsloth's MTP block grafted in
+# (morikomorizz/Qwen3.6-35B-A3B-Uncensored-HauhauCS-MTP). Its projector is byte-identical to HauhauCS's f16 one, which
+# the router downloaded.
+link qwen3.6-35b-a3b-uncensored-mtp qwen3.6-uncensored-mtp/Qwen3.6-35B-A3B-Uncensored-HauhauCS-MTP-Q2_K_P.gguf \
+    hf-cache/models--HauhauCS--Qwen3.6-35B-A3B-Uncensored-HauhauCS-Aggressive/snapshots/f12a584fecbeb5f20001130d8ecd66c9327ae685/mmproj-Qwen3.6-35B-A3B-Uncensored-HauhauCS-Aggressive-f16.gguf

@@ -73,12 +73,13 @@ real text, with the GPU clocks locked at 1200 MHz (on an older image, `699fe21`:
   |---|---|
   | `qwen3.6-35b-a3b` | Qwen3.6-35B-A3B, Unsloth UD-Q2_K_XL, vision; loaded at start |
   | `gemma-4-26b-a4b` | Gemma 4 26B-A4B, Google's QAT 4-bit (Unsloth UD-Q4_K_XL), vision |
+  | `qwen3.6-35b-a3b-uncensored-mtp` | Qwen3.6-35B-A3B uncensored (HauhauCS Aggressive, Q2_K_P) with Unsloth's MTP block grafted in ([morikomorizz](https://huggingface.co/morikomorizz/Qwen3.6-35B-A3B-Uncensored-HauhauCS-MTP)), vision; about 72 tok/s on short chats with this service's flags, 77.5% of its drafts accepted |
   | `Qwen3.6-35B-A3B-Uncensored-HauhauCS-Aggressive-IQ2_M`, `-Q2_K_P` | the router's downloads, from the Hugging Face cache |
   | `gemma-4-26B-A4B-it-ultra-uncensored-heretic-IQ2_XXS`, `-IQ2_M`, `-Q2_K_XL`, `-IQ3_XXS`, `-IQ3_S` | the same |
 
-  - **Names:** the first two are links in `$LLM_HOME/models/rustingstrata`, made by
-    `ai-lab/rustingstrata/link-models.sh` under the names of the router's presets, each with its vision projector
-    next to it. The downloads are listed from `$LLM_HOME/models/hf-cache` by file name.
+  - **Names:** the first three are links in `$LLM_HOME/models/rustingstrata`, made by
+    `ai-lab/rustingstrata/link-models.sh`, each with its vision projector next to it; the first two keep the names of
+    the router's presets. The downloads are listed from `$LLM_HOME/models/hf-cache` by file name.
   - **Adding a model:** put the file under `$LLM_HOME/models`, add a `link` line to the script and run it on the host
     (`ai-lab/rustingstrata/link-models.sh`). The server lists the folder on every request, so no restart is needed.
   - **Gemma 4** runs on RustingStrata's own Gemma code path: greedy decoding only, one request at a time, the OpenAI
