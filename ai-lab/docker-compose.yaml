@@ -21,7 +21,7 @@
 # picoclaw-config.json and chromadb.yaml are kept here for later; nothing mounts them now.
 services:
   rustingstrata:
-    image: rustingstrata:6d872c2
+    image: rustingstrata:ea248e2
     build: ./rustingstrata         # used only when the tag is missing on the host: bump the tag to rebuild
     container_name: rustingstrata
     restart: unless-stopped
@@ -52,6 +52,10 @@ services:
       - "262144"
       - --kv
       - q4
+      # One draft token from the model's MTP head (off by default): +7% decode for Qwen3.6 on a GTX 1660 SUPER at stock
+      # clocks (RustingStrata 1.8.2). More drafts gain less, and 4 is slower than none.
+      - --mtp
+      - "1"
       - --addr
       - 0.0.0.0:8080
       - --temp

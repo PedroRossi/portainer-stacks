@@ -1,13 +1,14 @@
 # RustingStrata for GTX 16xx cards, built from the PedroRossi/RustingStrata fork (branch deploy/ai-lab): upstream
-# github.com/RustingStudio/RustingStrata main at 62e9089 plus one PR under review upstream
-# (RustingStudio/RustingStrata#169). Upstream main has the int8 __dp4a prefill GEMM and f16x2 prefill attention for
-# Turing cards without tensor cores (TU116/TU117, #152: about twice the prompt-reading speed on a GTX 1660 SUPER).
-# #169 sends IQ2_XS and IQ2_S to that int8 GEMM too (prefill +24% to +41% on Qwen3.6-35B-A3B UD-Q2_K_XL, whose
-# experts are mostly IQ2_XS).
+# github.com/RustingStudio/RustingStrata main at ea248e2 (1.8.4). It has the int8 __dp4a prefill GEMM and f16x2 prefill
+# attention for Turing cards without tensor cores (TU116/TU117, #152: about twice the prompt-reading speed on a GTX
+# 1660 SUPER), IQ2_XS and IQ2_S on that int8 GEMM (#169: prefill +24% to +41% on Qwen3.6-35B-A3B UD-Q2_K_XL, whose
+# experts are mostly IQ2_XS), the IQ2_XXS lookups in shared memory (#320), MTP drafting that pauses only when the
+# head's drafts collapse (#366), a CPU expert worker that no longer hangs the server after a failed forward (#370) and
+# CUDA graphs that run a forward without one when they find no device memory, instead of failing the request (#383).
 # The CUDA kernels compile at run time with NVRTC, so the image carries the CUDA 12.4 NVRTC library; the driver
 # comes from the NVIDIA container runtime. To update: change RS_COMMIT and bump the image tag in docker-compose.yaml.
 ARG RS_REPO=https://github.com/PedroRossi/RustingStrata.git
-ARG RS_COMMIT=6d872c25a2c524fb8cda5dc5f6a856bcd0af5dd7
+ARG RS_COMMIT=ea248e2a7dfd41cace487639f9b270fa32245344
 
 FROM rust:1-bookworm AS build
 ARG RS_REPO
